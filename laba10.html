@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Task 10</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      height: 100vh;
+    }
+
+    .curtain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('files/1.jpg') no-repeat center bottom;
+      background-size: cover;
+      transition: transform 0.2s ease, top 1s ease;
+      z-index: 500;
+    }
+
+    .curtain:hover {
+      transform: translateY(-5%);
+    }
+
+    .curtain.hidden {
+      top: -100%;
+    }
+
+    .lamp {
+      position: relative;
+      width: 50%;
+      height: 50%;
+      cursor: pointer;
+      transform: translate(50%, 1%);
+      top: 3px;
+      right: 1px;
+    }
+
+    .light {
+      position: relative;
+      bottom:35%;
+      width: 100%;
+      height: 80%;
+      background: rgba(255, 255, 0, 0.5);
+      clip-path: polygon(45% 0, 55% 0, 100% 100%, 0% 100%);
+      transition: opacity 0.2s ease;
+      opacity: 0;
+      z-index: 10000;
+      pointer-events: none;
+    }
+
+    .light.active {
+      opacity: 1;
+    }
+
+    .rabbit {
+      bottom: 35%;
+      opacity: 0;
+      width: 8%; 
+      height: auto; 
+      left: 62%;
+      z-index: 102;
+      transition: bottom 0.5s, opacity 0.5s;
+      position: absolute;
+      pointer-events: auto;
+      visibility: hidden; 
+    }
+
+    .rabbitt, 
+    .birdd, 
+    .hatt, 
+    .magicimg, 
+    .lampp {
+      width: 100%;
+      height: 100%;
+    }
+
+    .bird {
+      bottom: 15%;
+      opacity: 0;
+      width: 6%; 
+      height: auto; 
+      left: 62%;
+      z-index: 103;
+      transition: bottom 0.5s, opacity 0.5s;
+      position: absolute;
+      pointer-events: auto;
+      visibility: hidden; 
+    }
+    
+    .hat {
+      position: absolute;
+      transform:  rotate(180deg);
+      width: 20%; 
+      height: auto; 
+      bottom: 15%;
+      left: 55%;
+      transition: opacity 0.2s ease;
+      z-index: 1000;
+      visibility: hidden; 
+    }
+
+    .magic {
+      position: relative;
+      opacity: 0;
+      width: 45%; 
+      height: auto; 
+      bottom: 70%;
+      left: 10%;
+      transition: opacity 0.2s ease;
+    }
+
+    .container{
+      position: absolute;
+      width: 50%;
+      height: 90%;
+    }
+
+    .light.active ~ .magic,
+    .light.active ~ .rabbit,
+    .light.active ~ .hat,
+    .light.active ~ .bird
+    { 
+      opacity: 1;
+      visibility: visible; 
+    }
+
+    .pullcord {
+      position: absolute;
+      left: 44.063%; 
+      top: 42%;  
+      transform: translateX(-50%);
+      height: 55px;
+      width: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10005;
+    }
+
+    .knob {
+      width:10px;
+      height: 10px;
+      background: #f9e964;
+      border-radius: 50%;
+      margin-top: 0px;
+      transition: transform 0.1s cubic-bezier(0.52,1.4,0.72,1);
+    }
+
+    .lamp.mousedown .knob {
+      transform: translateY(5px);
+    }
+
+    .rabbit.hide {
+      bottom: 15%; 
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bird.show {
+      bottom: 35%;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+<div class="curtain"></div>
+<div class="container">
+  <div class="lamp">
+    <img src="files/3.png" alt="Лампа" class="lampp">
+    <div class="pullcord">
+      <div class="knob"></div>
+    </div>
+  </div>
+  <div class="light"></div>
+
+  <div class="magic">
+  <img src="files/2.jpg" alt="Магия" class="magicimg">
+  </div>
+
+  <div class="rabbit" id="rabbit" onclick="moveRabbit()">
+    <img src="files/Rabbit.png" alt="Кролик" class="rabbitt">
+  </div>
+
+  <div class="bird" id="bird" onclick="moveBird()">
+    <img src="files/Bird.png" alt="Птица" class="birdd">
+  </div>
+
+  <div class="hat">
+    <img src="files/Hat.png" alt="Шляпа" class="hatt">
+  </div>
+</div>
+
+  <script>
+    const curtain = document.querySelector('.curtain');
+    const magic = document.querySelector('.magic');
+
+    // Открытие занавеса
+    curtain.addEventListener('click', () => {
+      curtain.classList.add('hidden');
+      setTimeout(() => {
+        stage.classList.add('visible');
+      }, 1000);
+    });
+
+    const lamp = document.querySelector('.lamp');
+    const light = document.querySelector('.light');
+
+    lamp.addEventListener('mousedown', () => {
+      lamp.classList.add('mousedown');
+    });
+    lamp.addEventListener('mouseup', () => {
+      lamp.classList.remove('mousedown');
+      light.classList.toggle('active');
+    });
+    lamp.addEventListener('mouseleave', () => {
+      lamp.classList.remove('mousedown');
+    });
+
+    const rabbit = document.getElementById('rabbit');
+    const bird = document.getElementById('bird');
+
+    function moveRabbit() {
+      rabbit.classList.add('hide'); // Кролик уезжает вниз в шляпу
+
+      setTimeout(() => {
+        bird.classList.add('show'); // Голубь вылетает из шляпы
+      }, 500);
+    }
+
+    function moveBird() {
+      bird.classList.remove('show'); // Голубь возвращается в шляпу
+
+      setTimeout(() => {
+        rabbit.classList.remove('hide'); // Кролик возвращается наверх
+      }, 500);
+    }
+
+    setInterval(toggleDisplay, 100); 
+  </script>
+
+</body>
+</html>
